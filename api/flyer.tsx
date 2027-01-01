@@ -131,39 +131,8 @@ export default async function handler(req: Request): Promise<Response> {
             style={{ position: 'absolute', top: 0, left: 0, width: 1200, height: 630, objectFit: 'cover' }}
           />
 
-          {/* top-left plate + brand mark */}
-          <div
-            style={{
-              position: 'absolute',
-              top: 18,
-              left: 14,
-              display: 'flex',
-              alignItems: 'center',
-              background: 'rgba(5,10,25,0.72)',
-              borderRadius: 14,
-              padding: '12px 18px',
-            }}
-          >
-            <img src={logoUrl} width={52} height={52} style={{ objectFit: 'contain' }} />
-            <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 12 }}>
-              <span style={{ color: '#ffffff', fontSize: 27, fontFamily: 'Archivo', lineHeight: 1 }}>Sky Post</span>
-              <span
-                style={{
-                  background: '#0284c7',
-                  color: '#ffffff',
-                  fontSize: 15,
-                  fontWeight: 800,
-                  borderRadius: 6,
-                  padding: '3px 9px',
-                  marginTop: 6,
-                  alignSelf: 'flex-start',
-                  lineHeight: 1.1,
-                }}
-              >
-                NEWS
-              </span>
-            </div>
-          </div>
+          {/* no logo drawn on top — photos already carry the printed
+              "Sky Post NEWS" mark that appears on their shared cards */}
 
           {/* badge straddling the band's top-left edge */}
           <div
