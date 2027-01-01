@@ -463,7 +463,7 @@ export default function AdminArticleEditor() {
 
   const [title, setTitle]           = useState('');
   const [excerpt, setExcerpt]       = useState('');
-  const [categoryId, setCategoryId] = useState<number | ''>('');
+  const [categoryIds, setCategoryIds] = useState<number[]>([]);
   const [published, setPublished]   = useState(false);
   const [language, setLanguage]     = useState<'en' | 'fr' | 'rw'>('en');
   const [thumbUrl, setThumbUrl]     = useState('');
@@ -509,7 +509,10 @@ export default function AdminArticleEditor() {
         const a = r.data;
         setTitle(a.title || '');
         setExcerpt(a.excerpt || '');
-        setCategoryId(a.category?.id || '');
+        const joinedIds = Array.isArray(a.categories)
+          ? a.categories.map((c: any) => c.category?.id ?? c.id)
+          : [];
+        setCategoryIds([...new Set([a.category?.id, ...joinedIds].filter(Boolean))] as number[]);
         setPublished(a.published ?? false);
         setLanguage(a.language || 'en');
         setThumbUrl(a.thumbnailUrl || a.imageUrl || '');
@@ -585,7 +588,7 @@ export default function AdminArticleEditor() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!title || !categoryId || !editor) return;
+    if (!title || categoryIds.length === 0 || !editor) return;
     setError('');
     setSaving(true);
 
@@ -593,7 +596,8 @@ export default function AdminArticleEditor() {
       title: title.trim(),
       excerpt: excerpt.trim() || title.slice(0, 200),
       content: editor.getHTML(),
-      categoryId: Number(categoryId),
+      categoryId: categoryIds[0],
+      categoryIds,
       published,
       language,
       readTime,
@@ -771,16 +775,26 @@ export default function AdminArticleEditor() {
               </button>
             </div>
 
-            {/* Category */}
+            {/* Categories (multi-select — first checked is the primary) */}
             <div className="bg-white rounded-2xl shadow-sm p-4">
-              <label className="block text-xs font-bold text-gray-700 mb-2">Category *</label>
-              <select value={categoryId} onChange={e => setCategoryId(Number(e.target.value))} required
-                className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all">
-                <option value="">Select category…</option>
-                {categories.map(c => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
+              <label className="block text-xs font-bold text-gray-700 mb-2">Categories * <span className="font-normal text-gray-400">— pick one or more</span></label>
+              <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
+                {categories.map(c => {
+                  const checked = categoryIds.includes(c.id);
+                  return (
+                    <label key={c.id} className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                      <input type="checkbox" checked={checked}
+                        onChange={e => setCategoryIds(e.target.checked ? [...categoryIds, c.id] : categoryIds.filter(id => id !== c.id))}
+                        className="rounded border-gray-300 text-orange-600 focus:ring-orange-500" />
+                      <span className="flex-1">{c.name}</span>
+                      {categoryIds[0] === c.id && categoryIds.length > 1 && (
+                        <span className="text-[10px] font-bold text-orange-600 uppercase">primary</span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+              {categoryIds.length === 0 && <p className="text-[11px] text-gray-400 mt-1">Select at least one.</p>}
             </div>
 
             {/* Read time */}
