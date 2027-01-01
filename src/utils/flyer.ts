@@ -69,8 +69,10 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number,
 }
 
 // Small white social glyphs (X, Instagram, Facebook, YouTube) drawn as vector
-// shapes so no external assets are needed.
-function drawSocialIcons(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): number {
+// shapes so no external assets are needed. `centerY` is the shared vertical
+// centerline — every glyph is centred on it so the row reads as one line.
+function drawSocialIcons(ctx: CanvasRenderingContext2D, x: number, centerY: number, size: number): number {
+  const y = centerY - size / 2;
   const gap = size * 0.45;
   let cx = x;
   ctx.strokeStyle = '#ffffff';
@@ -97,9 +99,9 @@ function drawSocialIcons(ctx: CanvasRenderingContext2D, x: number, y: number, si
   cx += size + gap;
 
   // Facebook "f"
-  ctx.font = `900 ${size * 1.35}px Arial, sans-serif`;
-  ctx.textBaseline = 'top';
-  ctx.fillText('f', cx, y - size * 0.18);
+  ctx.font = `900 ${size * 1.2}px Arial, sans-serif`;
+  ctx.textBaseline = 'middle';
+  ctx.fillText('f', cx, centerY - size * 0.04);
   cx += size * 0.7 + gap;
 
   // YouTube play button
@@ -148,15 +150,61 @@ export async function generateFlyer(opts: {
   ctx.fillStyle = BAND_BLUE;
   ctx.fillRect(0, bandTop, W, bandH);
 
-  // ── No logo drawn on top ────────────────────────────────────────────────
-  // Sky Post featured photos already carry the printed "Sky Post NEWS" mark
-  // — that is the logo shown on their shared cards. The generator adds only
-  // the badge, band, headline and socials so there is never a duplicate logo.
-
   let logoImg: HTMLImageElement | null = null;
   try {
     logoImg = await loadImage('/logo-bird.png');
   } catch { /* logo optional */ }
+
+  // ── Top-left brand mark on a dark plate ─────────────────────────────────
+  // The plate covers the small watermark some featured photos already carry,
+  // so only ONE logo is visible — and it keeps the mark readable on bright
+  // photos. Small and corner-tucked so it never covers faces.
+  const markX = 34 * u;
+  const markY = 32 * u;
+  const birdH = 86 * u;
+
+  // Measure the mark block to size the plate — it must span the full area
+  // where photos carry the baked watermark (~x 1–26%, y 1–12% of a 1080 card).
+  ctx.font = `900 ${44 * u}px Arial, sans-serif`;
+  const spW = ctx.measureText('Sky Post').width;
+  ctx.font = `900 ${28 * u}px Arial, sans-serif`;
+  const newsW = ctx.measureText('NEWS').width + 18 * u;
+  const birdW = logoImg ? (logoImg.width / logoImg.height) * birdH + 15 * u : 0;
+  const markW = birdW + Math.max(spW, newsW);
+  const markH = birdH;
+  const platePadX = 22 * u;
+  const platePadY = 16 * u;
+  const plateX = Math.max(0, markX - platePadX);
+  const plateY = Math.max(0, markY - platePadY);
+  const plateW = Math.max(markW + platePadX * 2, 285 * u);
+  const plateH = Math.max(markH + platePadY * 2, 135 * u);
+  ctx.fillStyle = 'rgba(5, 10, 25, 0.72)';
+  roundRect(ctx, plateX, plateY, plateW, plateH, 14 * u);
+  ctx.fill();
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.shadowBlur = 7 * u;
+  ctx.shadowOffsetY = 2 * u;
+  let mx = markX;
+  if (logoImg) {
+    const bw = (logoImg.width / logoImg.height) * birdH;
+    ctx.drawImage(logoImg, mx, markY, bw, birdH);
+    mx += bw + 15 * u;
+  }
+  const textMidY = markY + birdH / 2;
+  ctx.font = `900 ${44 * u}px Arial, sans-serif`;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('Sky Post', mx, textMidY - 13 * u);
+  ctx.font = `900 ${28 * u}px Arial, sans-serif`;
+  const chipY = textMidY + 12 * u;
+  ctx.fillStyle = '#0284c7';
+  roundRect(ctx, mx, chipY, newsW, 40 * u, 7 * u);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('NEWS', mx + 9 * u, chipY + 21 * u);
+  ctx.restore();
 
   // ── White badge straddling the band's top-left edge ─────────────────────
   const badgeH = 95 * u;
@@ -200,22 +248,23 @@ export async function generateFlyer(opts: {
   }
 
   // ── Bottom row inside the band: site URL + social handle ────────────────
-  const bottomY = H - 62 * u;
+  // Everything shares one vertical centerline so the row reads as one line.
+  const bottomY = H - 46 * u;
   ctx.font = `700 ${34 * u}px Arial, sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = URL_BLUE;
-  ctx.fillText(siteUrl, margin, bottomY + 16 * u);
+  ctx.fillText(siteUrl, margin, bottomY);
 
   const handle = 'SkyPost01';
   ctx.font = `900 ${34 * u}px Arial, sans-serif`;
   const handleW = ctx.measureText(handle).width;
-  const iconSize = 30 * u;
+  const iconSize = 32 * u;
   // X + IG + f + YouTube widths plus 3 gaps of 0.45×size = 5.3×size total
   const iconsBlockW = iconSize * 5.3;
   const rightX = W - margin - iconsBlockW - 18 * u - handleW;
-  drawSocialIcons(ctx, rightX, bottomY + 2 * u, iconSize);
+  drawSocialIcons(ctx, rightX, bottomY, iconSize);
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(handle, rightX + iconsBlockW + 18 * u, bottomY + 16 * u);
+  ctx.fillText(handle, rightX + iconsBlockW + 18 * u, bottomY);
 
   return canvas;
 }
