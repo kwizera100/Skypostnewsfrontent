@@ -12,6 +12,7 @@ import GoogleCallback from './pages/GoogleCallback';
 import { LanguageContext, getLangFromPath, type Language } from './i18n';
 import { AdminAuthProvider, useAdminAuth } from './admin/AdminAuth';
 import AdminLogin from './admin/AdminLogin';
+import AdminResetPassword from './admin/AdminResetPassword';
 import AdminLayout from './admin/AdminLayout';
 import AdminDashboard from './admin/AdminDashboard';
 import AdminArticles from './admin/AdminArticles';
@@ -90,6 +91,11 @@ export default function App() {
         <Route path='/en/login' element={<AdminAuthProvider><AdminLogin /></AdminAuthProvider>} />
         <Route path='/fr/login' element={<AdminAuthProvider><AdminLogin /></AdminAuthProvider>} />
         <Route path='/rw/login' element={<AdminAuthProvider><AdminLogin /></AdminAuthProvider>} />
+        {/* Password reset — public page linked from reset emails (must stay
+            outside the authed /admin/* branch; static routes outrank the splat) */}
+        <Route path='/admin/reset-password' element={<AdminResetPassword />} />
+        <Route path='/fr/admin/reset-password' element={<AdminResetPassword />} />
+        <Route path='/rw/admin/reset-password' element={<AdminResetPassword />} />
         {/* Admin (English, French, Kinyarwanda) */}
         <Route path='/admin/*' element={<AdminAuthProvider><AdminApp /></AdminAuthProvider>} />
         <Route path='/fr/admin/*' element={<AdminAuthProvider><AdminApp /></AdminAuthProvider>} />
