@@ -45,10 +45,10 @@ export default function ArticlePage() {
     };
     const desc = art.excerpt || 'Read the full article on Sky Post News.';
     const rawImg = getImageSrc(art.imageUrl || art.thumbnailUrl);
-    // Shared previews use the branded flyer rendered by /api/flyer, matching
-    // what api/og.ts injects server-side; it falls back to the photo itself.
+    // Shared previews use the branded flyer rendered by the backend at
+    // /api/flyer/:slug; it falls back to the photo itself on failure.
     const img = art.slug
-      ? `${window.location.origin}/api/flyer?slug=${encodeURIComponent(art.slug)}&lang=${lang}`
+      ? `${API_ORIGIN}/api/flyer/${encodeURIComponent(art.slug)}?lang=${lang}`
       : rawImg.startsWith('http') ? rawImg : `${window.location.origin}${rawImg}`;
     const url = window.location.href;
 

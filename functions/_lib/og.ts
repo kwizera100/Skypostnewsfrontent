@@ -148,7 +148,9 @@ export async function handleOg(context: any, slug: string, lang: string) {
       const title = article.title || 'Sky Post News';
       const description = article.excerpt || 'Read the full article on Sky Post News.';
       const ogUrl = `${SITE_URL}/${lang === 'en' ? '' : lang + '/'}article/${slug}`;
-      const imageUrl = resolveImageUrl(article.imageUrl || article.thumbnailUrl);
+      // og:image = branded flyer rendered by the backend (/api/flyer/:slug);
+      // it 302s to the raw featured image if rendering fails.
+      const imageUrl = `${API_URL}/api/flyer/${encodeURIComponent(slug)}?lang=${lang}`;
 
       return send(injectMeta(html, {
         title: `${title} | Sky Post News`,
