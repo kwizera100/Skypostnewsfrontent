@@ -157,7 +157,11 @@ export default function ArticlePage() {
     </a>
   </div>`;
 
-  const articleContent = injectSponsoredAd(fixContentImages(article.content), adHtml);
+  // Empty spacer paragraphs (<p>&nbsp;</p>) would double the gap — strip them
+  // so every real paragraph gets one consistent margin.
+  const cleanContent = fixContentImages(article.content)
+    .replace(/<p[^>]*>(?:&nbsp;|\s|<br\s*\/?\s*>)*<\/p>/gi, '');
+  const articleContent = injectSponsoredAd(cleanContent, adHtml);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
