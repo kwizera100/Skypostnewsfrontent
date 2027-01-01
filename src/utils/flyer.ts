@@ -155,55 +155,47 @@ export async function generateFlyer(opts: {
     logoImg = await loadImage('/logo-bird.png');
   } catch { /* logo optional */ }
 
-  // ── Top-left brand mark on a dark plate ─────────────────────────────────
-  // The plate covers the small watermark some featured photos already carry,
-  // so only ONE logo is visible — and it keeps the mark readable on bright
-  // photos. Small and corner-tucked so it never covers faces.
-  const markX = 34 * u;
-  const markY = 32 * u;
-  const birdH = 86 * u;
+  // ── Top-left brand mark — the printed watermark look ────────────────────
+  // Small bird + bold "Sky Post" + tiny red NEWS chip, floating directly on
+  // the photo with no backing — matches the mark baked into their cards.
+  const markX = 20 * u;
+  const markY = 20 * u;
+  const spFont = 36 * u;
+  const newsFont = 12 * u;
+  const birdH = 48 * u;
 
-  // Measure the mark block to size the plate — it must span the full area
-  // where photos carry the baked watermark (~x 1–26%, y 1–12% of a 1080 card).
-  ctx.font = `900 ${44 * u}px Arial, sans-serif`;
-  const spW = ctx.measureText('Sky Post').width;
-  ctx.font = `900 ${28 * u}px Arial, sans-serif`;
-  const newsW = ctx.measureText('NEWS').width + 18 * u;
-  const birdW = logoImg ? (logoImg.width / logoImg.height) * birdH + 15 * u : 0;
-  const markW = birdW + Math.max(spW, newsW);
-  const markH = birdH;
-  const platePadX = 22 * u;
-  const platePadY = 16 * u;
-  const plateX = Math.max(0, markX - platePadX);
-  const plateY = Math.max(0, markY - platePadY);
-  const plateW = Math.max(markW + platePadX * 2, 285 * u);
-  const plateH = Math.max(markH + platePadY * 2, 135 * u);
-  ctx.fillStyle = 'rgba(5, 10, 25, 0.45)';
-  roundRect(ctx, plateX, plateY, plateW, plateH, 14 * u);
-  ctx.fill();
+  ctx.font = `italic 900 ${spFont}px Arial, sans-serif`;
+  const skyW = ctx.measureText('Sky ').width;
+  const postW = ctx.measureText('Post').width;
+  const spW = skyW + postW;
+  ctx.font = `900 ${newsFont}px Arial, sans-serif`;
+  const newsW = ctx.measureText('NEWS').width + 10 * u;
 
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.5)';
-  ctx.shadowBlur = 7 * u;
-  ctx.shadowOffsetY = 2 * u;
+  ctx.shadowColor = 'rgba(0,0,0,0.45)';
+  ctx.shadowBlur = 4 * u;
+  ctx.shadowOffsetY = 1 * u;
   let mx = markX;
   if (logoImg) {
     const bw = (logoImg.width / logoImg.height) * birdH;
     ctx.drawImage(logoImg, mx, markY, bw, birdH);
-    mx += bw + 15 * u;
+    mx += bw + 8 * u;
   }
-  const textMidY = markY + birdH / 2;
-  ctx.font = `900 ${44 * u}px Arial, sans-serif`;
+  const markTextY = markY + birdH * 0.35;
+  ctx.font = `italic 900 ${spFont}px Arial, sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('Sky Post', mx, textMidY - 13 * u);
-  ctx.font = `900 ${28 * u}px Arial, sans-serif`;
-  const chipY = textMidY + 12 * u;
+  ctx.fillText('Sky ', mx, markTextY);
+  ctx.fillStyle = '#4aa8e8';
+  ctx.fillText('Post', mx + skyW, markTextY);
+  const chipX = mx + spW * 0.58;
+  const chipY = markY + birdH * 0.62;
   ctx.fillStyle = '#d9232e';
-  roundRect(ctx, mx, chipY, newsW, 40 * u, 7 * u);
+  roundRect(ctx, chipX, chipY, newsW, 18 * u, 4 * u);
   ctx.fill();
+  ctx.font = `900 ${newsFont}px Arial, sans-serif`;
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('NEWS', mx + 9 * u, chipY + 21 * u);
+  ctx.fillText('NEWS', chipX + 5 * u, chipY + 9.5 * u);
   ctx.restore();
 
   // ── White badge straddling the band's top-left edge ─────────────────────

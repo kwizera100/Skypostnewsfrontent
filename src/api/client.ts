@@ -6,7 +6,7 @@ import { getLangFromPath } from '../i18n';
 // global `axios` with absolute `/api/...` paths resolve to the API server
 // instead of the SPA host (which returns index.html on Vercel).
 export const API_ORIGIN = import.meta.env.DEV
-  ? 'http://localhost:3000'
+  ? (import.meta.env.VITE_API_URL || 'https://api.skypostnews.com')
   : (import.meta.env.VITE_API_URL || 'https://api.skypostnews.com');
 
 // Make the GLOBAL default axios instance target the API server too.
