@@ -6,6 +6,7 @@ import HomePage from './pages/Home';
 import CategoryPage from './pages/Category';
 import ArticlePage from './pages/Article';
 import AboutPage from './pages/About';
+import PrivacyPolicyPage from './pages/PrivacyPolicy';
 import NotFoundPage from './pages/NotFound';
 import GoogleCallback from './pages/GoogleCallback';
 import { LanguageContext, getLangFromPath, type Language } from './i18n';
@@ -64,6 +65,7 @@ function LangRoutes() {
         <Route path='category/:slug' element={<MaintenanceGate><Layout><CategoryPage /></Layout></MaintenanceGate>} />
         <Route path='article/:slug' element={<MaintenanceGate><Layout><ArticlePage /></Layout></MaintenanceGate>} />
         <Route path='about' element={<MaintenanceGate><Layout><AboutPage /></Layout></MaintenanceGate>} />
+        <Route path='privacy' element={<MaintenanceGate><Layout><PrivacyPolicyPage /></Layout></MaintenanceGate>} />
         <Route path='*' element={<MaintenanceGate><Layout><NotFoundPage /></Layout></MaintenanceGate>} />
       </Routes>
     </LangAwareLayout>

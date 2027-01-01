@@ -16,7 +16,7 @@ const SOCIAL = [
   { Icon: FacebookIcon, href: 'https://www.facebook.com/skypostnews', label: 'Facebook' },
   { Icon: InstagramIcon, href: 'https://www.instagram.com/skypost01?igsh=Y2ZuZHlnbWRvd3R1&utm_source=qr', label: 'Instagram' },
   { Icon: TwitterIcon, href: 'https://x.com/skypost01?s=11', label: 'X' },
-  { Icon: YoutubeIcon, href: 'https://youtube.com/@skypostnews', label: 'YouTube' },
+  { Icon: YoutubeIcon, href: 'https://www.youtube.com/@skypostnewz', label: 'YouTube' },
 ];
 
 export default function Footer() {
@@ -110,6 +110,11 @@ export default function Footer() {
           <p className="text-xs text-gray-600">
             © {year} <span className="text-gray-500 font-semibold">SKY POST NEWS</span>. All rights reserved.
           </p>
+          <div className="flex items-center gap-4 text-xs">
+            <Link to="/privacy" className="text-gray-500 hover:text-sky-400 transition-colors">Privacy Policy</Link>
+            <a href="/rss.xml" target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-sky-400 transition-colors">RSS Feed</a>
+            <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-sky-400 transition-colors">Sitemap</a>
+          </div>
           <p className="text-xs text-gray-700">
             Designed by <a href="https://umunsi.com" target="_blank" rel="noopener noreferrer" className="text-sky-500 hover:underline font-bold">UMUNSI SITE LTD</a>
           </p>

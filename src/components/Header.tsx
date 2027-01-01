@@ -11,7 +11,7 @@ import toast from 'react-hot-toast';
 const SOCIAL_LINKS = [
   { icon: FacebookIcon, href: 'https://www.facebook.com/skypostnews', label: 'Facebook' },
   { icon: InstagramIcon, href: 'https://www.instagram.com/skypost01?igsh=Y2ZuZHlnbWRvd3R1&utm_source=qr', label: 'Instagram' },
-  { icon: YoutubeIcon, href: 'https://youtube.com/@skypostnews', label: 'YouTube' },
+  { icon: YoutubeIcon, href: 'https://www.youtube.com/@skypostnewz', label: 'YouTube' },
   { icon: TwitterIcon, href: 'https://x.com/skypost01?s=11', label: 'X' },
 ];
 

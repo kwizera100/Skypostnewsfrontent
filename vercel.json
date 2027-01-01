@@ -19,6 +19,34 @@
       "destination": "https://api.skypostnews.com/uploads/:path*"
     },
     {
+      "source": "/rss.xml",
+      "destination": "/api/rss"
+    },
+    {
+      "source": "/feed",
+      "destination": "/api/rss"
+    },
+    {
+      "source": "/fr/rss.xml",
+      "destination": "/api/rss?lang=fr"
+    },
+    {
+      "source": "/fr/feed",
+      "destination": "/api/rss?lang=fr"
+    },
+    {
+      "source": "/rw/rss.xml",
+      "destination": "/api/rss?lang=rw"
+    },
+    {
+      "source": "/rw/feed",
+      "destination": "/api/rss?lang=rw"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
       "source": "/article/:slug",
       "destination": "/api/og?slug=:slug"
     },
