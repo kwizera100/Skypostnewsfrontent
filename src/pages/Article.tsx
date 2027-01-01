@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Calendar, Clock, User, ArrowLeft, TrendingUp, Eye } from 'lucide-react';
+import { Calendar, Clock, User, ArrowLeft, TrendingUp, Eye, Download } from 'lucide-react';
 import { articlesApi } from '../api/endpoints';
 import type { Article } from '../types';
 import { getImageSrc, onImgError, fixContentImages, injectSponsoredAd } from '../utils/images';
@@ -8,6 +8,7 @@ import { API_ORIGIN } from '../api/client';
 import { useAdminAuth } from '../admin/AdminAuth';
 import { useLanguage, addLangPrefix } from '../i18n';
 import { FacebookIcon, InstagramIcon, TwitterIcon } from '../components/SocialIcons';
+import { generateFlyer } from '../utils/flyer';
 
 const CATEGORY_COLORS: Record<string, string> = {
   ents: 'bg-purple-600 text-white',
@@ -25,6 +26,10 @@ export default function ArticlePage() {
   const [error, setError] = useState(false);
   const [popularArticles, setPopularArticles] = useState<Article[]>([]);
   const [mostReadArticles, setMostReadArticles] = useState<Article[]>([]);
+  const [flyerOpen, setFlyerOpen] = useState(false);
+  const [flyerUrl, setFlyerUrl] = useState('');
+  const [flyerBusy, setFlyerBusy] = useState(false);
+  const [flyerErr, setFlyerErr] = useState('');
 
   const updateMeta = useCallback((art: Article) => {
     document.title = `${art.title} | Sky Post News`;
@@ -40,7 +45,11 @@ export default function ArticlePage() {
     };
     const desc = art.excerpt || 'Read the full article on Sky Post News.';
     const rawImg = getImageSrc(art.imageUrl || art.thumbnailUrl);
-    const img = rawImg.startsWith('http') ? rawImg : `${window.location.origin}${rawImg}`;
+    // Shared previews use the branded flyer rendered by /api/flyer, matching
+    // what api/og.ts injects server-side; it falls back to the photo itself.
+    const img = art.slug
+      ? `${window.location.origin}/api/flyer?slug=${encodeURIComponent(art.slug)}&lang=${lang}`
+      : rawImg.startsWith('http') ? rawImg : `${window.location.origin}${rawImg}`;
     const url = window.location.href;
 
     setMetaProp('og:title', art.title);
@@ -65,7 +74,7 @@ export default function ArticlePage() {
     if (art.category?.name) {
       setMetaProp('article:section', art.category.name);
     }
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     if (!slug) return;
@@ -90,6 +99,26 @@ export default function ArticlePage() {
       .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [slug, lang]);
+
+  const handleFlyer = async () => {
+    if (!article) return;
+    setFlyerOpen(true);
+    setFlyerBusy(true);
+    setFlyerErr('');
+    setFlyerUrl('');
+    try {
+      const canvas = await generateFlyer({
+        title: article.title,
+        imageUrl: article.imageUrl || article.thumbnailUrl || '',
+        language: ((article as any).language as 'en' | 'fr' | 'rw') || lang,
+      });
+      setFlyerUrl(canvas.toDataURL('image/png'));
+    } catch {
+      setFlyerErr('Could not generate the flyer — this image could not be loaded.');
+    } finally {
+      setFlyerBusy(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -250,6 +279,15 @@ export default function ArticlePage() {
               >
                 <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-none stroke-current" strokeWidth="2"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
               </button>
+              <button
+                onClick={handleFlyer}
+                className="h-7 px-2.5 flex items-center justify-center gap-1 rounded-full bg-sky-600 text-white hover:bg-sky-700 transition-colors text-[10px] font-black tracking-wide"
+                title="Generate branded HD flyer"
+                aria-label="Generate branded HD flyer"
+              >
+                <Download size={11} />
+                FLYER
+              </button>
             </span>
           </div>
           <p className="text-gray-700 text-base sm:text-lg mt-4 leading-relaxed italic font-bold">
@@ -388,6 +426,54 @@ export default function ArticlePage() {
           />
         </div>
       </aside>
+
+      {/* Flyer preview modal */}
+      {flyerOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4"
+          onClick={() => setFlyerOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[95vh] overflow-auto p-4 space-y-3"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-black text-gray-900 uppercase tracking-wide">HD Flyer</h2>
+              <button
+                onClick={() => setFlyerOpen(false)}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+                aria-label="Close"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            {flyerBusy && (
+              <div className="h-72 flex items-center justify-center text-sm text-gray-500 font-semibold">
+                Generating HD flyer…
+              </div>
+            )}
+            {!flyerBusy && flyerUrl && (
+              <>
+                <img src={flyerUrl} alt="Generated HD flyer" className="w-full h-auto rounded-xl border border-gray-200" />
+                <a
+                  href={flyerUrl}
+                  download={`skypost-flyer-${article.slug}.png`}
+                  className="w-full py-3 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2"
+                  style={{ background: 'linear-gradient(120deg, #38bdf8 0%, #0284c7 55%, #075985 100%)' }}
+                >
+                  <Download size={16} />
+                  Download HD Flyer
+                </a>
+              </>
+            )}
+            {!flyerBusy && flyerErr && (
+              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{flyerErr}</p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

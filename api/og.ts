@@ -216,7 +216,9 @@ export default async function handler(req: any, res: any) {
       const title = article.title || 'Sky Post News';
       const description = article.excerpt || 'Read the full article on Sky Post News.';
       const ogUrl = `${SITE_URL}/${lang === 'en' ? '' : lang + '/'}article/${slug}`;
-      const imageUrl = resolveImageUrl(article.imageUrl || article.thumbnailUrl);
+      // Shared-link previews use the branded flyer card rendered by /api/flyer;
+      // that function redirects to the plain featured image if rendering fails.
+      const imageUrl = `${SITE_URL}/api/flyer?slug=${encodeURIComponent(slug)}&lang=${lang}`;
       const fullTitle = `${title} | Sky Post News`;
 
       html = injectMeta(html, {
