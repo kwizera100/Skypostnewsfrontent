@@ -178,7 +178,7 @@ export async function generateFlyer(opts: {
   const plateY = Math.max(0, markY - platePadY);
   const plateW = Math.max(markW + platePadX * 2, 285 * u);
   const plateH = Math.max(markH + platePadY * 2, 135 * u);
-  ctx.fillStyle = 'rgba(5, 10, 25, 0.72)';
+  ctx.fillStyle = 'rgba(5, 10, 25, 0.45)';
   roundRect(ctx, plateX, plateY, plateW, plateH, 14 * u);
   ctx.fill();
 
@@ -199,7 +199,7 @@ export async function generateFlyer(opts: {
   ctx.fillText('Sky Post', mx, textMidY - 13 * u);
   ctx.font = `900 ${28 * u}px Arial, sans-serif`;
   const chipY = textMidY + 12 * u;
-  ctx.fillStyle = '#0284c7';
+  ctx.fillStyle = '#d9232e';
   roundRect(ctx, mx, chipY, newsW, 40 * u, 7 * u);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
